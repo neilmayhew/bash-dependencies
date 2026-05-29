@@ -6,7 +6,7 @@ import Language.Bash.Parse (parse)
 import Language.Bash.Syntax
 import Language.Bash.Word (Span (..), Word)
 import System.Environment (getArgs)
-import System.Exit (exitFailure)
+import System.Exit (die)
 import Prelude hiding (Word)
 
 -- ---------------------------------------------------------------------------
@@ -160,8 +160,7 @@ main :: IO ()
 main = do
   args <- getArgs
   when (null args) $ do
-    putStrLn "Usage: bash-dependencies <script.sh> [<script2.sh> ...]"
-    exitFailure
+    die "Usage: bash-dependencies <script.sh> [<script2.sh> ...]"
 
   -- Analyse all files, accumulating a combined view (so that functions
   -- defined in one file are known when checking calls in another).
@@ -195,8 +194,7 @@ analyseFile path = do
   src <- readFile path
   case parse path src of
     Left err -> do
-      putStrLn $ "Parse error in " <> path <> ": " <> show err
-      exitFailure
+      die $ "Parse error in " <> path <> ": " <> show err
     Right list -> do
       let a = analyseList list
       return (path, a)
