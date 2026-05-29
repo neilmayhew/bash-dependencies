@@ -161,7 +161,7 @@ main :: IO ()
 main = do
   args <- getArgs
   when (null args) $ do
-    putStrLn "Usage: bash-dep-check <script.sh> [<script2.sh> ...]"
+    putStrLn "Usage: bash-dependencies <script.sh> [<script2.sh> ...]"
     exitFailure
 
   -- Analyse all files, accumulating a combined view (so that functions

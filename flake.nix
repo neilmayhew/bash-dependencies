@@ -15,21 +15,21 @@
         # language-bash is available in haskellPackages (GHC default).
         hpkgs = pkgs.haskellPackages;
 
-        bash-dep-check = hpkgs.developPackage {
+        bash-dependencies = hpkgs.developPackage {
           root = ./.;
           # language-bash is already in haskellPackages; no overrides needed.
         };
       in
       {
-        packages.default = bash-dep-check;
+        packages.default = bash-dependencies;
 
         apps.default = {
           type = "app";
-          program = "${bash-dep-check}/bin/bash-dep-check";
+          program = "${bash-dependencies}/bin/bash-dependencies";
         };
 
         devShells.default = pkgs.mkShell {
-          inputsFrom = [ bash-dep-check ];
+          inputsFrom = [ bash-dependencies ];
           packages = [
             hpkgs.cabal-install
             hpkgs.haskell-language-server
