@@ -9,6 +9,16 @@ import System.Environment (getArgs)
 import System.Exit (die)
 import Prelude hiding (Word)
 
+{-
+  # TODO
+
+  * Add `[` to builtins
+  * Print the dynamic commands using `pretty`
+  * Include commands from subtitutions
+  * Include commands from `exec`
+  * Add a golden test using `test.sh`
+-}
+
 -- ---------------------------------------------------------------------------
 -- Word helpers
 -- ---------------------------------------------------------------------------
