@@ -1,6 +1,6 @@
 module Main (main) where
 
-import Control.Monad (forM_, when)
+import Control.Monad (forM_, unless, when)
 import qualified Data.Set as Set
 import Language.Bash.Parse (parse)
 import Language.Bash.Syntax
@@ -173,11 +173,9 @@ main = do
   forM_ analyses $ \(path, a) -> do
     putStrLn $ "=== " <> path <> " ==="
     let fns = Set.toAscList (definedFunctions a)
-    if null fns
-      then putStrLn "  Functions defined: (none)"
-      else do
-        putStrLn "  Functions defined:"
-        mapM_ (\f -> putStrLn $ "    " <> f) fns
+    unless (null fns) $ do
+      putStrLn "  Functions defined:"
+      mapM_ (\f -> putStrLn $ "    " <> f) fns
 
   putStrLn ""
   putStrLn "=== External commands (combined, builtins and defined functions excluded) ==="
