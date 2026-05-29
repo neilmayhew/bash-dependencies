@@ -6,7 +6,6 @@ license:            MIT
 
 executable bash-dependencies
   main-is:          Main.hs
-  hs-source-dirs:   app
   default-language: Haskell2010
   ghc-options:      -Wall -Wcompat
 

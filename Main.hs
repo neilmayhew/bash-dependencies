@@ -1,14 +1,13 @@
 module Main (main) where
 
 import Control.Monad (forM_, when)
-import Data.List (isPrefixOf, nub, sort)
-import Data.Maybe (mapMaybe)
 import qualified Data.Set as Set
 import Language.Bash.Parse (parse)
 import Language.Bash.Syntax
 import Language.Bash.Word (Span (..), Word)
 import System.Environment (getArgs)
 import System.Exit (exitFailure)
+import Prelude hiding (Word)
 
 -- ---------------------------------------------------------------------------
 -- Word helpers
