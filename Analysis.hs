@@ -117,15 +117,10 @@ analyseShellCommand (SimpleCommand assigns (headWord : args)) =
     , foldMap analyseWord args
     ]
 
--- AssignBuiltin: declare/export/local/typeset/etc.  The head is the builtin
--- itself; treat it like a SimpleCommand head.
-analyseShellCommand (AssignBuiltin w args) =
-  mconcat
-    [ case literalWord w of
-        Just name -> mempty { calledCommands = [(name, True)] }
-        Nothing   -> mempty { calledCommands = [("<dynamic>", False)] }
-    , foldMap (either analyseAssign mempty) args
-    ]
+-- declare/eval/export/local/readonly/typeset
+-- The head is the builtin itself
+analyseShellCommand (AssignBuiltin _w args) =
+  foldMap (either analyseAssign mempty) args
 
 -- Compound commands — recurse into nested lists.
 analyseShellCommand (Subshell list)          = analyseList list
