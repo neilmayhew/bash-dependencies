@@ -65,7 +65,7 @@ main = do
 
   let combined  = mconcat (map snd analyses)
       externals = externalCommands combined
-      dynCount  = dynamicCallCount combined
+      dynamics  = dynamicCommands  combined
 
   putStrLn ""
   putStrLn "=== External commands (combined, builtins and defined functions excluded) ==="
@@ -74,5 +74,9 @@ main = do
     else mapM_ (\c -> putStrLn $ "  " <> c) (Set.toAscList externals)
 
   putStrLn ""
-  putStrLn $ "Dynamic (unresolvable) call sites: " <> show dynCount
-  putStrLn "(These require manual review or runtime testing.)"
+  putStrLn "=== Dynamic (unresolvable) call sites ==="
+  if Set.null externals
+    then putStrLn "  (none)"
+    else do
+      putStrLn "(These require manual review or runtime testing.)"
+      mapM_ (\c -> putStrLn $ "  " <> c) (Set.toAscList dynamics)

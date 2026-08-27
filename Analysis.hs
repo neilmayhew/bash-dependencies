@@ -1,9 +1,9 @@
-module Analysis (Analysis (..), analyse, externalCommands, dynamicCallCount, parse) where
+module Analysis (Analysis (..), analyse, dynamicCommands, externalCommands, parse) where
 
 import Data.Bifunctor (bimap)
 import Language.Bash.Parse (parse)
 import Language.Bash.Syntax
-import Language.Bash.Word (Span (..), Word)
+import Language.Bash.Word (Span (..), Word, unquote)
 import Prelude hiding (Word)
 
 import qualified Data.Set as Set
@@ -11,7 +11,6 @@ import qualified Data.Set as Set
 {-
   # TODO
 
-  * Print the dynamic commands using `pretty`
   * Add a golden test using `test.sh`
 -}
 
@@ -113,7 +112,7 @@ analyseShellCommand (SimpleCommand assigns (headWord : args)) =
         Just name
           | name == "exec" -> analyseShellCommand (SimpleCommand [] args)
           | otherwise -> mempty { calledCommands = [(name, True)] }
-        Nothing -> mempty { calledCommands = [("<dynamic>", False)] }
+        Nothing -> mempty { calledCommands = [(unquote headWord, False)] }
     , foldMap analyseAssign assigns
     , foldMap analyseWord args
     ]
@@ -179,5 +178,5 @@ externalCommands a =
     , not (Set.member cmd (definedFunctions a))
     ]
 
-dynamicCallCount :: Analysis -> Int
-dynamicCallCount a = length [() | (_, False) <- calledCommands a]
+dynamicCommands :: Analysis -> Set.Set String
+dynamicCommands a = Set.fromList [cmd | (cmd, False) <- calledCommands a]
