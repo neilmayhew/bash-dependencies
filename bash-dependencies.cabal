@@ -17,4 +17,5 @@ executable bash-dependencies
     containers,
     language-bash >=0.8 && <1,
     optparse-applicative,
+    pretty-simple,
     terminal-size,

@@ -1,11 +1,13 @@
 {-# LANGUAGE ApplicativeDo #-}
 {-# LANGUAGE RecordWildCards #-}
 
-import Control.Monad (unless)
+import Control.Monad (unless, when)
 import Data.Foldable (for_)
 import Data.Traversable (for)
 import Options.Applicative
 import System.Exit (die)
+import System.IO (stderr)
+import Text.Pretty.Simple (pHPrint)
 
 import qualified Data.Set as Set
 import qualified System.Console.Terminal.Size as TS
@@ -14,6 +16,7 @@ import Analysis
 
 data Options = Options
   { optScripts :: [String]
+  , optDumpASTs :: Bool
   }
   deriving (Show)
 
@@ -26,6 +29,11 @@ main = do
       (prefs $ columns cols)
       ( info
           ( helper <*> do
+              optDumpASTs <-
+                switch $
+                  help "Dump the parsed ASTs"
+                    <> short 'd'
+                    <> long "dump-ASTs"
               optScripts <-
                 some . strArgument $
                   help "Scripts to be analysed"
@@ -39,6 +47,8 @@ main = do
   -- defined in one file are known when checking calls in another).
   analyses <- for optScripts $ \path -> do
     src <- readFile path
+    when optDumpASTs $ do
+      pHPrint stderr $ parse path src
     case analyse path src of
       Left err -> do
         die $ "Parse error in " <> path <> ": " <> err

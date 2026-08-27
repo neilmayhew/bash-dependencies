@@ -1,4 +1,4 @@
-module Analysis (Analysis (..), analyse, externalCommands, dynamicCallCount) where
+module Analysis (Analysis (..), analyse, externalCommands, dynamicCallCount, parse) where
 
 import Data.Bifunctor (bimap)
 import Language.Bash.Parse (parse)
