@@ -12,7 +12,6 @@ import qualified Data.Set as Set
   # TODO
 
   * Print the dynamic commands using `pretty`
-  * Include commands from subtitutions
   * Include commands from `exec`
   * Add a golden test using `test.sh`
 -}
@@ -108,18 +107,25 @@ analyseShellCommand (FunctionDef name body) =
 
 -- The head word of a SimpleCommand is the command name.
 -- Prepend assignments ([Assign]) are variable assignments, not commands.
-analyseShellCommand (SimpleCommand _assigns []) = mempty
-analyseShellCommand (SimpleCommand _assigns (headWord : _args)) =
-  case literalWord headWord of
-    Just name -> mempty { calledCommands = [(name, True)] }
-    Nothing   -> mempty { calledCommands = [("<dynamic>", False)] }
+analyseShellCommand (SimpleCommand assigns []) = foldMap analyseAssign assigns
+analyseShellCommand (SimpleCommand assigns (headWord : args)) =
+  mconcat
+    [ case literalWord headWord of
+        Just name -> mempty { calledCommands = [(name, True)] }
+        Nothing   -> mempty { calledCommands = [("<dynamic>", False)] }
+    , foldMap analyseAssign assigns
+    , foldMap analyseWord args
+    ]
 
 -- AssignBuiltin: declare/export/local/typeset/etc.  The head is the builtin
 -- itself; treat it like a SimpleCommand head.
-analyseShellCommand (AssignBuiltin w _) =
-  case literalWord w of
-    Just name -> mempty { calledCommands = [(name, True)] }
-    Nothing   -> mempty { calledCommands = [("<dynamic>", False)] }
+analyseShellCommand (AssignBuiltin w args) =
+  mconcat
+    [ case literalWord w of
+        Just name -> mempty { calledCommands = [(name, True)] }
+        Nothing   -> mempty { calledCommands = [("<dynamic>", False)] }
+    , foldMap (either analyseAssign mempty) args
+    ]
 
 -- Compound commands — recurse into nested lists.
 analyseShellCommand (Subshell list)          = analyseList list
@@ -135,6 +141,23 @@ analyseShellCommand (Case _ clauses)         = foldMap analyseClause clauses
 analyseShellCommand (Coproc _ cmd)           = analyseCommand cmd
 analyseShellCommand (Arith _)                = mempty
 analyseShellCommand (Cond _)                 = mempty             -- CondExpr Word
+
+analyseAssign :: Assign -> Analysis
+analyseAssign (Assign _param _op (RValue w)) = analyseWord w
+analyseAssign (Assign _param _op (RArray ws)) = foldMap (analyseWord . snd) ws
+
+analyseWord :: Word -> Analysis
+analyseWord = foldMap analyseSpan
+
+analyseSpan :: Span -> Analysis
+analyseSpan (Single w) = analyseWord w
+analyseSpan (Double w) = analyseWord w
+analyseSpan (ANSIC w) = analyseWord w
+analyseSpan (Locale w) = analyseWord w
+analyseSpan (Backquote w) = analyseWord w
+analyseSpan (CommandSubst s) = either error id $ analyse "CommandSubst" s
+analyseSpan (ProcessSubst _op s) = either error id $ analyse "ProcessSubst" s
+analyseSpan _ = mempty
 
 analyseClause :: CaseClause -> Analysis
 analyseClause (CaseClause _patterns body _term) = analyseList body
