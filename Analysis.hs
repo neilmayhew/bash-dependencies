@@ -12,7 +12,6 @@ import qualified Data.Set as Set
   # TODO
 
   * Print the dynamic commands using `pretty`
-  * Include commands from `exec`
   * Add a golden test using `test.sh`
 -}
 
@@ -111,8 +110,10 @@ analyseShellCommand (SimpleCommand assigns []) = foldMap analyseAssign assigns
 analyseShellCommand (SimpleCommand assigns (headWord : args)) =
   mconcat
     [ case literalWord headWord of
-        Just name -> mempty { calledCommands = [(name, True)] }
-        Nothing   -> mempty { calledCommands = [("<dynamic>", False)] }
+        Just name
+          | name == "exec" -> analyseShellCommand (SimpleCommand [] args)
+          | otherwise -> mempty { calledCommands = [(name, True)] }
+        Nothing -> mempty { calledCommands = [("<dynamic>", False)] }
     , foldMap analyseAssign assigns
     , foldMap analyseWord args
     ]

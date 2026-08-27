@@ -59,3 +59,5 @@ main() {
 }
 
 main "$@"
+
+exec ls -l
