@@ -12,7 +12,6 @@ import Prelude hiding (Word)
 {-
   # TODO
 
-  * Add `[` to builtins
   * Print the dynamic commands using `pretty`
   * Include commands from subtitutions
   * Include commands from `exec`
@@ -43,7 +42,7 @@ literalWord spans = traverse spanChar spans
 builtins :: Set.Set String
 builtins = Set.fromList
   [ -- POSIX special built-ins
-    ".", ":", "break", "continue", "eval", "exec", "exit", "export"
+    ".", ":", "[", "break", "continue", "eval", "exec", "exit", "export"
   , "readonly", "return", "set", "shift", "times", "trap", "unset"
     -- Common bash built-ins
   , "alias", "bind", "builtin", "caller", "cd", "command", "compgen"
@@ -62,7 +61,6 @@ builtins = Set.fromList
 -- external calls in simple analysis.
 isBuiltin :: String -> Bool
 isBuiltin cmd = Set.member cmd builtins
-             || "[" == cmd   -- alias for test
 
 -- ---------------------------------------------------------------------------
 -- AST traversal
