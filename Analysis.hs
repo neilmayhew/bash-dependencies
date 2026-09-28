@@ -45,8 +45,8 @@ builtins = Set.fromList
   , "complete", "compopt", "declare", "dirs", "disown", "echo", "enable"
   , "false", "fc", "fg", "getopts", "hash", "help", "history", "jobs"
   , "kill", "let", "local", "logout", "mapfile", "popd", "printf", "pushd"
-  , "pwd", "read", "readarray", "source", "suspend", "test", "true", "type"
-  , "typeset", "ulimit", "umask", "unalias", "wait"
+  , "pwd", "read", "readarray", "shopt", "source", "suspend", "test", "true"
+  , "type", "typeset", "ulimit", "umask", "unalias", "wait"
     -- Bash keywords (compound-command openers etc.)
   , "if", "then", "else", "elif", "fi", "case", "esac", "for", "while"
   , "until", "do", "done", "in", "function", "select", "time", "coproc"
